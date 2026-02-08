@@ -1,0 +1,31 @@
+{% block content %}
+<div class="w-full max-w-md bg-gray-800 rounded-xl shadow-2xl border border-purple-900/50 overflow-hidden relative">
+    <div class="h-2 bg-gradient-to-r from-purple-500 to-pink-500 w-full absolute top-0"></div>
+    
+    <div class="p-8">
+        <h2 class="text-3xl font-bold text-center mb-2 text-white">Unlock File</h2>
+        <p class="text-center text-gray-400 mb-8">Enter the 6-digit code to decrypt.</p>
+
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label for="code" class="block text-sm font-medium text-gray-400">Access Code</label>
+                <input type="text" name="access_code" id="code" 
+                       class="mt-1 block w-full bg-gray-900 border border-gray-600 rounded-md shadow-sm py-3 px-4 text-center text-2xl tracking-[0.5em] font-mono text-white focus:ring-purple-500 focus:border-purple-500" 
+                       maxlength="6" placeholder="000000" required autocomplete="off">
+            </div>
+
+            <div class="bg-yellow-900/30 border border-yellow-700/50 rounded p-3 flex items-start">
+                <i class="fas fa-exclamation-triangle text-yellow-500 mt-1 mr-2"></i>
+                <p class="text-xs text-yellow-200">
+                    <strong>Warning:</strong> Files can only be downloaded once. After the download starts, the file is permanently expired.
+                </p>
+            </div>
+
+            <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition transform hover:-translate-y-0.5">
+                <i class="fas fa-unlock-alt mr-2 mt-0.5"></i> Unlock & Download
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

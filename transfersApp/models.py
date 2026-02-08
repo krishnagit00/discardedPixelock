@@ -1,36 +1,29 @@
-import uuid
-import secrets
-import string
 from django.db import models
-from django.utils import timezone
-from datetime import timedelta
+from django.contrib.auth.models import User
+from .utils import generate_access_code
 
-def generate_transfer_code():
-    # Generates a 6-character alphanumeric code like Curato
-    return ''.join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
-
-class Transfer(models.Model):
-    # The actual content being sent
-    text_content = models.TextField(blank=True, null=True)
+class SecureFile(models.Model):
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_files')
+    file_name = models.CharField(max_length=255)
+    # Stores the encrypted binary data, not the raw file
+    encrypted_content = models.BinaryField() 
+    # The Fernet key required to decrypt this specific file
+    encryption_key = models.BinaryField()
     
-    # Unique 6-digit code for "Receive" feature
-    access_code = models.CharField(max_length=10, unique=True, default=generate_transfer_code)
-    
-    # Expiry logic (Curato transfers usually expire quickly)
+    access_code = models.CharField(max_length=6, unique=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    expires_at = models.DateTimeField()
-
-    # Track if it was a file or text (Optional, for UI icons in History)
-    is_file = models.BooleanField(default=False)
+    is_downloaded = models.BooleanField(default=False)
+    downloaded_at = models.DateTimeField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
-        if not self.expires_at:
-            # Default to 24-hour expiry
-            self.expires_at = timezone.now() + timedelta(hours=24)
+        if not self.access_code:
+            # Ensure uniqueness of the 6-digit code
+            while True:
+                code = generate_access_code()
+                if not SecureFile.objects.filter(access_code=code).exists():
+                    self.access_code = code
+                    break
         super().save(*args, **kwargs)
 
-    def is_expired(self):
-        return timezone.now() > self.expires_at
-
-    def __str__(self):
-        return f"Transfer {self.access_code}"
+    class Meta:
+        ordering = ['-created_at']
